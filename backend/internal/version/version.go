@@ -1,4 +1,4 @@
 package version
 
-// BackendVersion is the current version of the API.
-const BackendVersion = "0.9.17"
+// BackendVersion is injected at build time via -ldflags.
+var BackendVersion = "dev"

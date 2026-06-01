@@ -2,6 +2,7 @@
 
 ## Version 0.9.18 (2026-06-??)
 * Filter separation between counters and tasks.
+* Simplify VERSION updating, and create a build rule for the VPS docker container.
 
 ## Version 0.9.17 (2026-06-01)
 * Bugfix: Fixed editing of counters shared with the user.

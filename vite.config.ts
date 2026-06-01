@@ -1,9 +1,16 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { resolve } from 'path'
+import { resolve } from 'path';
+import { readFileSync } from 'fs';
+
+// Read version from single source of truth
+const version = readFileSync(resolve(__dirname, 'VERSION'), 'utf-8').trim();
 
 export default defineConfig({
   plugins: [react()],
+  define: {
+    'import.meta.env.VITE_VERSION': JSON.stringify(version),
+  },
   root: 'src',
   build: {
     outDir: '../html',
