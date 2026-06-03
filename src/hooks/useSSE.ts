@@ -6,9 +6,10 @@ interface UseSSEProps {
     onAccountRefresh: () => void;
     onAlert: (message: string) => void;
     onInvitesUpdate: () => void;
+    onEvent: () => void;
 }
 
-export const useSSE = ({ onRefresh, onAccountRefresh, onAlert, onInvitesUpdate }: UseSSEProps) => {
+export const useSSE = ({ onRefresh, onAccountRefresh, onAlert, onInvitesUpdate, onEvent }: UseSSEProps) => {
     const errorCountRef = useRef(0);
 
     useEffect(() => {
@@ -17,6 +18,7 @@ export const useSSE = ({ onRefresh, onAccountRefresh, onAlert, onInvitesUpdate }
         eventSource.onmessage = (event) => {
             errorCountRef.current = 0; // Reset error count on successful message
             console.log('SSE event received:', event.data);
+            onEvent();
 
             if (event.data.startsWith('ALERT ')) {
                 try {
@@ -67,5 +69,5 @@ export const useSSE = ({ onRefresh, onAccountRefresh, onAlert, onInvitesUpdate }
         return () => {
             eventSource.close();
         };
-    }, [onRefresh, onAccountRefresh, onAlert, onInvitesUpdate]);
+    }, [onRefresh, onAccountRefresh, onAlert, onInvitesUpdate, onEvent]);
 };

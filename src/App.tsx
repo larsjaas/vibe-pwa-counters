@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { CounterList } from './pages/CounterListPage';
 import { Counter } from './types';
@@ -9,6 +9,7 @@ import { AccountPage } from './pages/AccountPage';
 import { StatisticsPage } from './pages/StatisticsPage';
 import { VerifyEmailPage } from './pages/VerifyEmailPage';
 import { AlertModal } from './components/AlertModal';
+import { Toast } from './components/Toast';
 import { api, AuthError } from './services/api';
 import { useSSE } from './hooks/useSSE';
 import { useCounterOperations } from './hooks/useCounterOperations';
@@ -23,6 +24,8 @@ const App: React.FC = () => {
     const [refreshCount, setRefreshCount] = useState(0);
     const [accountRefreshCount, setAccountRefreshCount] = useState(0);
     const [alertMessage, setAlertMessage] = useState<string | null>(null);
+    const [toasts, setToasts] = useState<Array<{ id: number; message: string }>>([]);
+    const toastIdRef = useRef(0);
     const [userEmail, setUserEmail] = useState<string | null>(null);
     const [pendingInvitesCount, setPendingInvitesCount] = useState(0);
 
@@ -73,6 +76,10 @@ const App: React.FC = () => {
         onAccountRefresh: () => setAccountRefreshCount(prev => prev + 1),
         onAlert: (msg) => setAlertMessage(msg),
         onInvitesUpdate: () => fetchInvitesCount(),
+        onEvent: () => {
+            const id = ++toastIdRef.current;
+            setToasts(prev => [...prev, { id, message: 'Received event' }]);
+        },
     });
 
     return (
@@ -147,6 +154,18 @@ const App: React.FC = () => {
                     message={alertMessage}
                     onClose={() => setAlertMessage(null)}
                 />
+            )}
+
+            {toasts.length > 0 && (
+                <div className="toast-container">
+                    {toasts.map(toast => (
+                        <Toast
+                            key={toast.id}
+                            message={toast.message}
+                            onClose={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
+                        />
+                    ))}
+                </div>
             )}
         </div>
     );
