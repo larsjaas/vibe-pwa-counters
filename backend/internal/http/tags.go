@@ -5,7 +5,6 @@ import (
 	"log"
 	"net/http"
 	"strconv"
-	"time"
 
 	db "github.com/larsa/pwa-counter/backend/internal/db"
 )
@@ -15,14 +14,6 @@ func GetTags(w http.ResponseWriter, r *http.Request, userID int) {
 	if err != nil {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
-	}
-
-	type tagResponse struct {
-		ID         int       `json:"id"`
-		UserEmail  string    `json:"user_email"`
-		Name       string    `json:"name"`
-		CreateTime time.Time `json:"createtime"`
-		DeleteTime interface{} `json:"deletetime"`
 	}
 
 	resp := make([]tagResponse, 0, len(tags))
@@ -46,14 +37,12 @@ func GetTags(w http.ResponseWriter, r *http.Request, userID int) {
 }
 
 func CreateTag(w http.ResponseWriter, r *http.Request, userID int) {
-	var body struct {
-		Name string `json:"name"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	var req CreateTagRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	tag, err := db.InsertTag(userID, body.Name)
+	tag, err := db.InsertTag(userID, req.Name)
 	if err != nil {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
@@ -70,14 +59,12 @@ func UpdateTag(w http.ResponseWriter, r *http.Request, userID int) {
 		return
 	}
 
-	var body struct {
-		Name string `json:"name"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	var req CreateTagRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	updated, err := db.UpdateTag(userID, tagID, body.Name)
+	updated, err := db.UpdateTag(userID, tagID, req.Name)
 	if err != nil {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
@@ -224,21 +211,18 @@ func SetTagSetting(w http.ResponseWriter, r *http.Request, userID int) {
 		return
 	}
 
-	var body struct {
-		Setting string `json:"setting"`
-		Value   string `json:"value"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	var req TagSettingRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
 
-	if body.Setting == "" {
+	if req.Setting == "" {
 		http.Error(w, "setting key required", http.StatusBadRequest)
 		return
 	}
 
-	if err := db.SetTagSetting(tagID, userID, body.Setting, body.Value); err != nil {
+	if err := db.SetTagSetting(tagID, userID, req.Setting, req.Value); err != nil {
 		log.Printf("handleSetTagSetting: SetTagSetting failed: %v", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return

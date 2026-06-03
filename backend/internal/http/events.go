@@ -9,11 +9,6 @@ import (
 	"sync"
 )
 
-// sessionUser represents the session data stored in Redis.
-type sessionUser struct {
-	UserID int `json:"user_id"`
-}
-
 var (
 	// userConnections maps userID to a slice of active event channels.
 	userConnections = make(map[int][]chan string)

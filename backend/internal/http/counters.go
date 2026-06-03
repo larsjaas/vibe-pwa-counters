@@ -12,22 +12,15 @@ import (
 
 // CreateCounter handles POST /api/counters
 func CreateCounter(w http.ResponseWriter, r *http.Request, userID int) {
-	var body struct {
-		Name        string  `json:"name"`
-		Initial     int     `json:"initial"`
-		Step        int     `json:"step"`
-		Type        string  `json:"type"`
-		Frequency   *int64  `json:"frequency"`
-		AlertWindow *int64  `json:"alert_window"`
-	}
-	if e := json.NewDecoder(r.Body).Decode(&body); e != nil {
+	var req CreateCounterRequest
+	if e := json.NewDecoder(r.Body).Decode(&req); e != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	if body.Type == "" {
-		body.Type = "standard"
+	if req.Type == "" {
+		req.Type = "standard"
 	}
-	counter, err := db.InsertCounter(userID, body.Name, body.Step, body.Initial, body.Type, body.Frequency, body.AlertWindow)
+	counter, err := db.InsertCounter(userID, req.Name, req.Step, req.Initial, req.Type, req.Frequency, req.AlertWindow)
 	if err != nil {
 		log.Printf("Insert counter failed: %v", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
@@ -59,24 +52,6 @@ func ListCounters(w http.ResponseWriter, r *http.Request, userID int) {
 	if err != nil {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
-	}
-
-	type counterResponse struct {
-		ID              int         `json:"id"`
-		UserEmail       string      `json:"user_email"`
-		Name            string      `json:"name"`
-		CreateTime      time.Time   `json:"createtime"`
-		ArchiveTime     interface{} `json:"archivetime"`
-		DeleteTime      interface{} `json:"deletetime"`
-		Step            int         `json:"step"`
-		Type            string      `json:"type"`
-		Frequency       *int64      `json:"frequency"`
-		AlertWindow     *int64      `json:"alert_window"`
-		InitialValue    int         `json:"initial_value"`
-		Overdue         interface{} `json:"overdue"`
-		LastPerformedAt interface{} `json:"last_performed_at"`
-		PriorityScore   float64     `json:"priority_score"`
-		RepeatStatus    string      `json:"repeat_status"`
 	}
 
 	resp := make([]counterResponse, 0, len(counters))
@@ -113,26 +88,17 @@ func ListCounters(w http.ResponseWriter, r *http.Request, userID int) {
 
 // UpdateCounter handles PUT/PATCH /api/counters
 func UpdateCounter(w http.ResponseWriter, r *http.Request, userID int) {
-	var body struct {
-		ID           int     `json:"id"`
-		Name         string  `json:"name"`
-		Step         int     `json:"step"`
-		InitialValue int     `json:"initial_value"`
-		Type         string  `json:"type"`
-		Frequency    *int64  `json:"frequency"`
-		AlertWindow  *int64  `json:"alert_window"`
-		Overdue      *int64  `json:"overdue"`
-	}
-	if e := json.NewDecoder(r.Body).Decode(&body); e != nil {
+	var req UpdateCounterRequest
+	if e := json.NewDecoder(r.Body).Decode(&req); e != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	if body.Type == "" {
-		body.Type = "standard"
+	if req.Type == "" {
+		req.Type = "standard"
 	}
 
 	// Validate edit permission (owner or shared via tag).
-	canEdit, err := db.CanUserEditCounter(userID, body.ID)
+	canEdit, err := db.CanUserEditCounter(userID, req.ID)
 	if err != nil {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
@@ -142,7 +108,7 @@ func UpdateCounter(w http.ResponseWriter, r *http.Request, userID int) {
 		return
 	}
 
-	updated, err := db.UpdateCounter(body.ID, body.Name, body.Step, body.InitialValue, body.Type, body.Frequency, body.AlertWindow, body.Overdue)
+	updated, err := db.UpdateCounter(req.ID, req.Name, req.Step, req.InitialValue, req.Type, req.Frequency, req.AlertWindow, req.Overdue)
 	if err != nil {
 		log.Printf("Update counter failed: %v", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
@@ -164,17 +130,15 @@ func ArchiveCounter(w http.ResponseWriter, r *http.Request, userID int) {
 		return
 	}
 
-	var body struct {
-		ArchiveTime *string `json:"archivetime"`
-	}
-	if e := json.NewDecoder(r.Body).Decode(&body); e != nil {
+	var req ArchiveCounterRequest
+	if e := json.NewDecoder(r.Body).Decode(&req); e != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
 
 	var t *time.Time
-	if body.ArchiveTime != nil && *body.ArchiveTime != "" {
-		parsed, err := time.Parse(time.RFC3339, *body.ArchiveTime)
+	if req.ArchiveTime != nil && *req.ArchiveTime != "" {
+		parsed, err := time.Parse(time.RFC3339, *req.ArchiveTime)
 		if err != nil {
 			http.Error(w, "invalid date format", http.StatusBadRequest)
 			return

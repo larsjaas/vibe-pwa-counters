@@ -25,13 +25,6 @@ func SetRedisClient(rdb *redis.Client) {
 	cache = NewCache(rdb)
 }
 
-// UserSession contains authentication and identity information for a request.
-type UserSession struct {
-	UserID int
-	Email  string
-	Name   string
-}
-
 // AuthenticateRequest attempts to identify the user from either the
 // Authorization header (Bearer token) or the session cookie.
 // It returns the UserSession if successful, or an error if unauthorized.
@@ -285,12 +278,6 @@ func createSession(w http.ResponseWriter, r *http.Request, userID int, email, na
 		Secure:   true,
 		SameSite: http.SameSiteLaxMode,
 	})
-}
-
-// AuthProvider represents a configured OAuth provider.
-type AuthProvider struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
 }
 
 // AuthProvidersHandler returns the list of configured OAuth providers.

@@ -87,12 +87,6 @@ func exchangeGitLabCode(code string) (string, error) {
 	return tokenResp.AccessToken, nil
 }
 
-type gitlabUser struct {
-	ID    int    `json:"id"`
-	Name  string `json:"name"`
-	Email string `json:"email"`
-}
-
 func fetchGitLabUser(token string) (*gitlabUser, error) {
 	req, err := http.NewRequest("GET", "https://gitlab.com/api/v4/user", nil)
 	if err != nil {

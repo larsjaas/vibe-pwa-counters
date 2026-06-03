@@ -35,21 +35,18 @@ func ListUserSettings(w http.ResponseWriter, r *http.Request, uid int) {
 
 // SetUserSetting updates or creates a setting for the authenticated user.
 func SetUserSetting(w http.ResponseWriter, r *http.Request, uid int) {
-	var body struct {
-		Setting string `json:"setting"`
-		Value   string `json:"value"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	var req UserSettingRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
 
-	if body.Setting == "" {
+	if req.Setting == "" {
 		http.Error(w, "setting key required", http.StatusBadRequest)
 		return
 	}
 
-	if err := db.SetUserSetting(uid, body.Setting, body.Value); err != nil {
+	if err := db.SetUserSetting(uid, req.Setting, req.Value); err != nil {
 		log.Printf("UserSettingsHandler: SetUserSetting failed: %v", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return

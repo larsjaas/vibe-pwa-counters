@@ -89,12 +89,6 @@ func exchangeLinkedInCode(code string) (string, error) {
 	return tokenResp.AccessToken, nil
 }
 
-type linkedinUser struct {
-	Name  string `json:"name"`
-	Email string `json:"email"`
-	Sub   string `json:"sub"`
-}
-
 func fetchLinkedInUser(token string) (*linkedinUser, error) {
 	req, err := http.NewRequest("GET", "https://api.linkedin.com/v2/userinfo", nil)
 	if err != nil {

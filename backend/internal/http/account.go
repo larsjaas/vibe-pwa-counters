@@ -98,10 +98,8 @@ func ConfirmSignupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var body struct {
-		Token string `json:"token"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	var req SignupTokenRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "Bad Request", http.StatusBadRequest)
 		return
 	}
@@ -111,7 +109,7 @@ func ConfirmSignupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	val, err := cache.Get(r.Context(), "pending_signup:"+body.Token)
+	val, err := cache.Get(r.Context(), "pending_signup:"+req.Token)
 	if err != nil {
 		http.Error(w, "Invalid or expired token", http.StatusUnauthorized)
 		return
@@ -150,7 +148,7 @@ func ConfirmSignupHandler(w http.ResponseWriter, r *http.Request) {
 	createSession(w, r, uid, email, name, accessToken)
 
 	// Cleanup pending data
-	_ = cache.Del(r.Context(), "pending_signup:"+body.Token)
+	_ = cache.Del(r.Context(), "pending_signup:"+req.Token)
 
 	w.WriteHeader(http.StatusOK)
 }
@@ -169,15 +167,13 @@ func RequestNotificationEmailHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var body struct {
-		Email string `json:"email"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	var req EmailRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
 
-	if body.Email == "" {
+	if req.Email == "" {
 		http.Error(w, "email required", http.StatusBadRequest)
 		return
 	}
@@ -190,7 +186,7 @@ func RequestNotificationEmailHandler(w http.ResponseWriter, r *http.Request) {
 	token := GenerateSessionID()
 	pending := map[string]interface{}{
 		"user_id": sess.UserID,
-		"email":   body.Email,
+		"email":   req.Email,
 	}
 	payload, _ := json.Marshal(pending)
 	
@@ -210,7 +206,7 @@ func RequestNotificationEmailHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	bodyText := fmt.Sprintf("Please click the link below to verify your notification email address:\n\nhttps://%s/verify-email?token=%s", fqhn, token)
 	
-	if err := email.SendEmail(body.Email, subject, bodyText); err != nil {
+	if err := email.SendEmail(req.Email, subject, bodyText); err != nil {
 		log.Printf("RequestNotificationEmailHandler: SendEmail failed: %v", err)
 		// We don't necessarily return error because the token is already stored,
 		// but it's better to tell the user.
@@ -228,10 +224,8 @@ func VerifyNotificationEmailHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var body struct {
-		Token string `json:"token"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	var req SignupTokenRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
@@ -241,7 +235,7 @@ func VerifyNotificationEmailHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	val, err := cache.Get(r.Context(), "pending_notification_email:"+body.Token)
+	val, err := cache.Get(r.Context(), "pending_notification_email:"+req.Token)
 	if err != nil {
 		http.Error(w, "invalid or expired token", http.StatusUnauthorized)
 		return
@@ -268,7 +262,7 @@ func VerifyNotificationEmailHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Cleanup Redis
-	_ = cache.Del(r.Context(), "pending_notification_email:"+body.Token)
+	_ = cache.Del(r.Context(), "pending_notification_email:"+req.Token)
 
 	w.WriteHeader(http.StatusOK)
 }

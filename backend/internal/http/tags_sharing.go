@@ -112,21 +112,18 @@ func CreateInvite(w http.ResponseWriter, r *http.Request, userID int) {
 		return
 	}
 
-	var body struct {
-		Email       string `json:"email"`
-		AccessLevel int    `json:"access_level"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	var req CreateInviteRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
 
-	if body.AccessLevel == 0 {
-		body.AccessLevel = 2 // Default to Edit access
+	if req.AccessLevel == 0 {
+		req.AccessLevel = 2 // Default to Edit access
 	}
 
 	// Check if the recipient user exists and has disabled tag sharing.
-	if targetUserID, err := db.GetUserIDByEmail(body.Email); err == nil {
+	if targetUserID, err := db.GetUserIDByEmail(req.Email); err == nil {
 		enabled, err := db.GetUserSettingBool(targetUserID, "tag_sharing", true)
 		if err != nil {
 			log.Printf("error checking sharing setting for user %d: %v", targetUserID, err)
@@ -138,7 +135,7 @@ func CreateInvite(w http.ResponseWriter, r *http.Request, userID int) {
 		}
 	}
 
-	invite, err := db.CreateInvite(userID, tagID, body.Email, body.AccessLevel)
+	invite, err := db.CreateInvite(userID, tagID, req.Email, req.AccessLevel)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusForbidden)
 		return
@@ -146,7 +143,7 @@ func CreateInvite(w http.ResponseWriter, r *http.Request, userID int) {
 
 	// Notify both parties about the new invite
 	PublishEvent(userID, "UPDATED TAG_INVITES")
-	if targetUserID, err := db.GetUserIDByEmail(body.Email); err == nil {
+	if targetUserID, err := db.GetUserIDByEmail(req.Email); err == nil {
 		PublishEvent(targetUserID, "UPDATED TAG_INVITES")
 	}
 

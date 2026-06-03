@@ -91,12 +91,6 @@ func exchangeGitHubCode(code string) (string, error) {
 	return tokenResp.AccessToken, nil
 }
 
-type githubUser struct {
-	Login     string `json:"login"`
-	Name      string `json:"name"`
-	Email     string `json:"email"`
-}
-
 func fetchGitHubUser(token string) (*githubUser, error) {
 	req, err := http.NewRequest("GET", "https://api.github.com/user", nil)
 	if err != nil {

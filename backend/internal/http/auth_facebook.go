@@ -88,12 +88,6 @@ func exchangeMetaCode(code string) (string, error) {
 	return tokenResp.AccessToken, nil
 }
 
-type metaUser struct {
-	ID    string `json:"id"`
-	Name  string `json:"name"`
-	Email string `json:"email"`
-}
-
 func fetchMetaUser(token string) (*metaUser, error) {
 	url := fmt.Sprintf("https://graph.facebook.com/me?fields=id,name,email&access_token=%s", token)
 	resp, err := http.Get(url)
