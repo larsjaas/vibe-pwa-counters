@@ -57,7 +57,7 @@ export const filterAndSortCounters = (
 
         result = showArchived ? [...nonArchived, ...archived] : nonArchived;
     } else {
-        const activeCounters = counters.filter(c => c.type === 'repeating' && c.archivetime === null);
+        const activeCounters = counters.filter(c => (c.type === 'repeating' || c.type === 'sporadic') && c.archivetime === null);
 
         const sorted = [...activeCounters].sort((a, b) => {
             const aOverdue = isOverdue(a);
@@ -78,7 +78,7 @@ export const filterAndSortCounters = (
             return b.priority_score - a.priority_score;
         });
 
-        const active = sorted.filter(c => c.repeat_status === 'active');
+        const active = sorted.filter(c => c.repeat_status === 'active' || c.type === 'sporadic');
 
         if (showArchived) {
             const getWakeUpTime = (c: Counter) => {
@@ -94,7 +94,7 @@ export const filterAndSortCounters = (
                 .sort((a, b) => getWakeUpTime(a) - getWakeUpTime(b));
 
             const archived = counters
-                .filter(c => c.type === 'repeating' && c.archivetime !== null)
+                .filter(c => (c.type === 'repeating' || c.type === 'sporadic') && c.archivetime !== null)
                 .sort((a, b) => b.priority_score - a.priority_score);
 
             result = [...active, ...sleeping, ...archived];

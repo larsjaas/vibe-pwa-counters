@@ -211,11 +211,12 @@ export const CounterDetail: React.FC<CounterDetailProps> = ({ counter, onBack, o
                         <label className="form-label">Type:</label>
                         <select
                             value={type}
-                            onChange={(e) => setType(e.target.value as 'standard' | 'repeating')}
+                            onChange={(e) => setType(e.target.value as 'standard' | 'repeating' | 'sporadic')}
                             className="form-input"
                         >
                             <option value="standard">Standard</option>
                             <option value="repeating">Repeating</option>
+                            <option value="sporadic">Sporadic</option>
                         </select>
                     </div>
                     {type === 'repeating' && (
@@ -288,7 +289,7 @@ export const CounterDetail: React.FC<CounterDetailProps> = ({ counter, onBack, o
             ) : (
                 <div className="form-group">
                     <p><strong>Name:</strong> {name}</p>
-                    <p><strong>Type:</strong> {type === 'standard' ? 'Standard' : 'Repeating'}</p>
+                    <p><strong>Type:</strong> {type === 'standard' ? 'Standard' : type === 'repeating' ? 'Repeating' : 'Sporadic'}</p>
                     {type === 'repeating' && (
                         <>
                             <p><strong>Frequency:</strong> {formatSecondsToDuration(counter.frequency || 0)}</p>

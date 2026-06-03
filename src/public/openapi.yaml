@@ -60,7 +60,7 @@ components:
           example: null
         type:
           type: string
-          enum: [standard, repeating]
+          enum: [standard, repeating, sporadic]
           example: "standard"
         frequency:
           type: integer
@@ -620,7 +620,7 @@ security:
                   type: integer
                 type:
                   type: string
-                  enum: [standard, repeating]
+                  enum: [standard, repeating, sporadic]
                 frequency:
                   type: integer
                   description: "Interval in seconds."
@@ -659,7 +659,7 @@ security:
                   description: "Value to set when the counter is reset. Defaults to 0."
                 type:
                   type: string
-                  enum: [standard, repeating]
+                  enum: [standard, repeating, sporadic]
                 frequency:
                   type: integer
                 alert_window:

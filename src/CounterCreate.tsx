@@ -8,14 +8,14 @@ interface CounterCreateProps {
     onCreated: () => void;
     onCancel: () => void;
     initialTags?: string;
-    initialType?: 'standard' | 'repeating';
+    initialType?: 'standard' | 'repeating' | 'sporadic';
 }
 
 export const CounterCreate: React.FC<CounterCreateProps> = ({ onCreated, onCancel, initialTags, initialType }) => {
     const [name, setName] = useState('');
     const [initial, setInitial] = useState(0);
     const [step, setStep] = useState(1);
-    const [type, setType] = useState<'standard' | 'repeating'>(initialType || 'standard');
+    const [type, setType] = useState<'standard' | 'repeating' | 'sporadic'>(initialType || 'standard');
     const [frequency, setFrequency] = useState('1w');
     const [alertWindow, setAlertWindow] = useState('540');
     const [overdue, setOverdue] = useState('');
@@ -72,6 +72,10 @@ export const CounterCreate: React.FC<CounterCreateProps> = ({ onCreated, onCance
                 payload.frequency = parsedFrequency;
                 payload.alert_window = parsedAlertWindow;
                 payload.overdue = parsedOverdue;
+            } else if (type === 'sporadic') {
+                payload.frequency = 0;
+                payload.alert_window = 0;
+                payload.overdue = null;
             } else {
                 payload.frequency = 0;
                 payload.alert_window = 0;
@@ -148,11 +152,12 @@ export const CounterCreate: React.FC<CounterCreateProps> = ({ onCreated, onCance
                     <label className="form-label">Type:</label>
                     <select
                         value={type}
-                        onChange={(e) => setType(e.target.value as 'standard' | 'repeating')}
+                        onChange={(e) => setType(e.target.value as 'standard' | 'repeating' | 'sporadic')}
                         className="form-input"
                     >
                         <option value="standard">Standard</option>
                         <option value="repeating">Repeating</option>
+                        <option value="sporadic">Sporadic</option>
                     </select>
                 </div>
                 {type === 'repeating' && (

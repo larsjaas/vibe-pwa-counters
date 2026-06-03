@@ -60,7 +60,7 @@ export const TagCounterSelector: React.FC<TagCounterSelectorProps> = ({
         if (selectedCounterId !== null) {
             const c = counters.find(c => c.id === selectedCounterId);
             if (!c) return 'Select Counter';
-            return c.type === 'repeating' ? `Task: ${c.name}` : `Counter: ${c.name}`;
+            return (c.type === 'repeating' || c.type === 'sporadic') ? `Task: ${c.name}` : `Counter: ${c.name}`;
         }
         if (selectedTagId !== null) {
             const t = tags.find(t => t.id === selectedTagId);

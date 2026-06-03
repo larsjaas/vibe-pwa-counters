@@ -10,7 +10,7 @@ import { isOverdue, filterAndSortCounters } from '../counters';
 
 interface CounterListProps {
     onEdit: (counter: Counter) => void;
-    onCreate: (tags?: string, type?: 'standard' | 'repeating') => void;
+    onCreate: (tags?: string, type?: 'standard' | 'repeating' | 'sporadic') => void;
     refreshTrigger?: number;
     userEmail?: string | null;
 }
@@ -126,7 +126,7 @@ export const CounterList: React.FC<CounterListProps> = ({ onEdit, onCreate, refr
 
     const visibleTags = React.useMemo(() => {
         const activeCounters = counters.filter(c =>
-            viewMode === 'counters' ? c.type === 'standard' : c.type === 'repeating'
+            viewMode === 'counters' ? c.type === 'standard' : (c.type === 'repeating' || c.type === 'sporadic')
         );
         const usedTags = new Set<string>();
         activeCounters.forEach(c => {
@@ -180,7 +180,7 @@ export const CounterList: React.FC<CounterListProps> = ({ onEdit, onCreate, refr
                         icon={Plus}
                         onClick={() => {
                             const matchedTag = allTags.find(t => t.name.toLowerCase() === searchQuery.toLowerCase());
-                            onCreate(matchedTag ? matchedTag.name : undefined, viewMode === 'tasks' ? 'repeating' : 'standard');
+                            onCreate(matchedTag ? matchedTag.name : undefined, viewMode === 'tasks' ? 'sporadic' : 'standard');
                         }}
                         title="Create New Counter"
                         backgroundColor="#0070f3"

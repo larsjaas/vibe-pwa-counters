@@ -19,7 +19,7 @@ const App: React.FC = () => {
     const [editingCounter, setEditingCounter] = useState<Counter | null>(null);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [createInitialTags, setCreateInitialTags] = useState<string | undefined>(undefined);
-    const [createInitialType, setCreateInitialType] = useState<'standard' | 'repeating'>('standard');
+    const [createInitialType, setCreateInitialType] = useState<'standard' | 'repeating' | 'sporadic'>('standard');
     const [refreshCount, setRefreshCount] = useState(0);
     const [accountRefreshCount, setAccountRefreshCount] = useState(0);
     const [alertMessage, setAlertMessage] = useState<string | null>(null);

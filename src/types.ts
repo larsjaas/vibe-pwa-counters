@@ -7,7 +7,7 @@ export interface Counter {
     createtime: string;
     archivetime: string | null;
     user_email: string;
-    type: 'standard' | 'repeating';
+    type: 'standard' | 'repeating' | 'sporadic';
     priority_score: number;
     repeat_status: string;
     frequency: number | null;
@@ -35,7 +35,7 @@ export interface CreateCounterPayload {
     name: string;
     initial: number;
     step: number;
-    type: 'standard' | 'repeating';
+    type: 'standard' | 'repeating' | 'sporadic';
     last_performed_at: number;
     frequency?: number;
     alert_window?: number;
@@ -46,7 +46,7 @@ export interface UpdateCounterPayload {
     name?: string;
     step?: number;
     initial_value?: number;
-    type?: 'standard' | 'repeating';
+    type?: 'standard' | 'repeating' | 'sporadic';
     frequency?: number;
     alert_window?: number;
     overdue?: number | null;
