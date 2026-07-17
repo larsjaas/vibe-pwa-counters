@@ -104,39 +104,41 @@ export const AccountPage: React.FC<AccountPageProps> = ({ fetchInvitesCount, ref
                         onRetract={handleRetractInvite}
                     />
 
-                    <APIKeyTable
-                        apikeys={apikeys}
-                        onCreate={handleCreateAPIKey}
-                        onDelete={(id) => setApiKeyToDelete(id)}
-                    />
-
                     <AccountActions
                         onLogout={handleLogout}
                         onDeleteAccountRequest={() => setShowDeleteModal(true)}
                     />
                 </>
             ) : (
-                <AccountSettingsSection
-                    tagSharing={tagSharing}
-                    emailAlerts={emailAlerts}
-                    inviteReminders={inviteReminders}
-                    notificationEmail={notificationEmail}
-                    onSettingChange={(setting, value) =>
-                        handleSettingChange(setting, value,
-                            setting === 'tag_sharing' ? setTagSharing :
-                            setting === 'tag_sharing_email' ? setEmailAlerts :
-                            setInviteReminders
-                        )
-                    }
-                    onNotificationEmailChange={async (email) => {
-                        try {
-                            await handleRequestNotificationEmail(email);
-                            alert('Verification email sent!');
-                        } catch (e: any) {
-                            alert(e.message);
+                <>
+                    <AccountSettingsSection
+                        tagSharing={tagSharing}
+                        emailAlerts={emailAlerts}
+                        inviteReminders={inviteReminders}
+                        notificationEmail={notificationEmail}
+                        onSettingChange={(setting, value) =>
+                            handleSettingChange(setting, value,
+                                setting === 'tag_sharing' ? setTagSharing :
+                                setting === 'tag_sharing_email' ? setEmailAlerts :
+                                setInviteReminders
+                            )
                         }
-                    }}
-                />
+                        onNotificationEmailChange={async (email) => {
+                            try {
+                                await handleRequestNotificationEmail(email);
+                                alert('Verification email sent!');
+                            } catch (e: any) {
+                                alert(e.message);
+                            }
+                        }}
+                    />
+
+                    <APIKeyTable
+                        apikeys={apikeys}
+                        onCreate={handleCreateAPIKey}
+                        onDelete={(id) => setApiKeyToDelete(id)}
+                    />
+                </>
             )}
 
             {apiKeyToDelete !== null && (
