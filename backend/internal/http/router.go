@@ -105,6 +105,7 @@ var apiRoutes = []Route{
 	{Method: http.MethodGet, Path: "/api/info", Handler: InfoHandler, Description: "Backend information", Auth: false, SessionAuth: false},
 	{Method: http.MethodGet, Path: "/api/validate-session", Handler: ValidateSessionHandler, Description: "Validate session cookie", Auth: false, SessionAuth: false},
 	{Method: http.MethodGet, Path: "/api/events", Handler: EventsHandler, Description: "Event stream endpoint", Auth: true, SessionAuth: false},
+	{Method: http.MethodPost, Path: "/api/errors", Handler: ReportClientError, Description: "Report client-side error", Auth: false, SessionAuth: false},
 }
 
 // NewRouter instantiates a new ServeMux and registers all

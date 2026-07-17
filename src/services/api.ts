@@ -1,5 +1,6 @@
 import { Counter, Count, Tag, CreateCounterPayload, UpdateCounterPayload } from '../types';
 import { redirectToAuth } from './auth';
+import { reportError } from './errorLogger';
 
 const BASE_URL = '/api';
 
@@ -26,7 +27,9 @@ async function handleResponse<T>(response: Response): Promise<T> {
         throw new AuthError('Session expired');
     }
     if (!response.ok) {
-        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+        const errorMsg = `API Error: ${response.status} ${response.statusText}`;
+        reportError(errorMsg);
+        throw new Error(errorMsg);
     }
     const text = await response.text();
     if (!text) {

@@ -81,3 +81,14 @@ export interface TagInvite {
     is_sender: boolean;
     status: string;
 }
+
+export interface ErrorReportPayload {
+    message: string;
+    url: string;
+    line: number;
+    column: number;
+    stack: string;
+    browser: string;
+    frontend_version: string;
+    timestamp: string;
+}

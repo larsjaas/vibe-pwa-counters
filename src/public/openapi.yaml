@@ -207,6 +207,45 @@ components:
           type: string
           format: date-time
 
+    ErrorReport:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          description: The error message.
+          example: "TypeError: Cannot read properties of undefined"
+        url:
+          type: string
+          description: The URL where the error occurred.
+          example: "https://counters.crudbytes.com/assets/main-abc123.js"
+        line:
+          type: integer
+          description: The line number in the source file.
+          example: 42
+        column:
+          type: integer
+          description: The column number in the source file.
+          example: 15
+        stack:
+          type: string
+          description: The full stack trace.
+          example: "TypeError: ...\n  at onClick (main.js:42:15)"
+        browser:
+          type: string
+          description: The browser user-agent string.
+          example: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)"
+        frontend_version:
+          type: string
+          description: The frontend application version.
+          example: "0.9.17"
+        timestamp:
+          type: string
+          format: date-time
+          description: When the error occurred.
+          example: "2026-06-15T10:30:00Z"
+
 security:
   - cookieAuth: []
 
@@ -1079,4 +1118,20 @@ security:
           description: Unauthorized
         '403':
           description: Forbidden
+
+  /errors:
+    post:
+      summary: Report client-side error
+      description: Receives error reports from web clients for Slack alerting. No authentication required.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorReport'
+      responses:
+        '202':
+          description: Error accepted
+        '400':
+          description: Invalid payload
 
