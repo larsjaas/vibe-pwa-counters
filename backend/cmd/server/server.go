@@ -11,6 +11,7 @@ import (
 
 	"github.com/larsa/pwa-counter/backend/internal/db"
 	"github.com/larsa/pwa-counter/backend/internal/email"
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 	"github.com/larsa/pwa-counter/backend/internal/version"
 	httpHandlers "github.com/larsa/pwa-counter/backend/internal/http"
 	_ "github.com/lib/pq"
@@ -39,6 +40,10 @@ func main() {
         log.Printf("Warning: Redis is not responding on startup: %v", err)
     }
     httpHandlers.SetRedisClient(rdb)
+
+    // Initialize Slack error logger (optional — no-op if URL is empty).
+    slackLogger := logging.NewSlackLogger(os.Getenv("SLACK_WEBHOOK_URL"))
+    logging.SetSlackLogger(slackLogger)
 
     // Ensure required environment variables are set.
     redirectURI := os.Getenv("GOOGLE_REDIRECT_URI")
@@ -85,6 +90,7 @@ func main() {
             count, err := db.ProcessInitialInvites(email.SendEmail)
             if err != nil {
                 log.Printf("Error processing initial invites: %v", err)
+                logging.Global.LogError("ProcessInitialInvites", "Error processing initial invites", err)
             } else if count > 0 {
                 log.Printf("Sent %d initial invite emails", count)
             }
@@ -99,6 +105,7 @@ func main() {
             count, err := db.ProcessReminderInvites(email.SendEmail)
             if err != nil {
                 log.Printf("Error processing invite reminders: %v", err)
+                logging.Global.LogError("ProcessReminderInvites", "Error processing invite reminders", err)
             } else if count > 0 {
                 log.Printf("Sent %d invite reminders", count)
             }
@@ -113,6 +120,7 @@ func main() {
     activeCount, err := db.GetCountersCount(ctx, false)
     if err != nil {
         log.Printf("Failed to initialize active counters metric: %v", err)
+        logging.Global.LogError("startup", "Failed to initialize active counters metric", err)
     } else {
         for i := 0; i < activeCount; i++ {
             httpHandlers.CountersTotal.Inc()
@@ -121,6 +129,7 @@ func main() {
     deletedCount, err := db.GetCountersCount(ctx, true)
     if err != nil {
         log.Printf("Failed to initialize deleted counters metric: %v", err)
+        logging.Global.LogError("startup", "Failed to initialize deleted counters metric", err)
     } else {
         for i := 0; i < deletedCount; i++ {
             httpHandlers.CountersDeletedTotal.Inc()
@@ -131,6 +140,7 @@ func main() {
     delCount, err := db.GetDeletedUsersCount(ctx)
     if err != nil {
         log.Printf("Failed to initialize deleted user count metric: %v", err)
+        logging.Global.LogError("startup", "Failed to initialize deleted user count metric", err)
     } else {
         for i := 0; i < delCount; i++ {
             httpHandlers.UsersDeletedCount.Inc()

@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"os"
 	"strings"
+
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // MicrosoftLoginHandler redirects to Microsoft's OAuth 2.0 consent screen.
@@ -38,6 +40,7 @@ func MicrosoftCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	accessToken, idToken, err := exchangeMicrosoftCode(code)
 	if err != nil {
 		log.Printf("Microsoft token exchange failed: %v", err)
+		logging.Global.LogError("MicrosoftCallbackHandler", "Token exchange failed", err)
 		http.Error(w, "Token exchange failed", http.StatusInternalServerError)
 		return
 	}
@@ -45,6 +48,7 @@ func MicrosoftCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	email, name, err := parseUserInfoFromIDToken(idToken)
 	if err != nil {
 		log.Printf("Failed to parse Microsoft id_token: %v", err)
+		logging.Global.LogError("MicrosoftCallbackHandler", "Failed to parse id_token", err)
 	}
 
 	handleAuthSuccess(w, r, email, name, accessToken)

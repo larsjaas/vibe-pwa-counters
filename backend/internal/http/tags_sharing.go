@@ -2,11 +2,13 @@ package http
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
 
 	db "github.com/larsa/pwa-counter/backend/internal/db"
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 func ShareTag(w http.ResponseWriter, r *http.Request, userID int) {
@@ -74,6 +76,7 @@ func GetTagShares(w http.ResponseWriter, r *http.Request, userID int) {
 	invites, err := db.GetPendingInvitesByTag(tagID)
 	if err != nil {
 		log.Printf("error fetching pending invites: %v", err)
+		logging.Global.LogError("GetTagShares", "error fetching pending invites", err)
 		// We continue even if invites fail, as shares are the primary data
 	}
 
@@ -130,6 +133,7 @@ func CreateInvite(w http.ResponseWriter, r *http.Request, userID int) {
 		enabled, err := db.GetUserSettingBool(targetUserID, "tag_sharing", true)
 		if err != nil {
 			log.Printf("error checking sharing setting for user %d: %v", targetUserID, err)
+			logging.Global.LogError("CreateInvite", fmt.Sprintf("error checking sharing setting for user %d", targetUserID), err)
 		} else if !enabled {
 			// User has explicitly disabled tag sharing.
 			// We return 200 OK but don't create the invite.

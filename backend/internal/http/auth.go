@@ -14,6 +14,7 @@ import (
 	"time"
 
 	db "github.com/larsa/pwa-counter/backend/internal/db"
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 	redis "github.com/redis/go-redis/v9"
 )
 
@@ -143,6 +144,7 @@ func handleAuthSuccess(w http.ResponseWriter, r *http.Request, email, name, acce
 	exists, err := db.UserExists(email)
 	if err != nil {
 		log.Printf("DB check failed: %v", err)
+		logging.Global.LogError("handleAuthSuccess", "DB check failed", err)
 	}
 	if !exists {
 		// Store pending user and redirect to confirmation page.
@@ -157,6 +159,7 @@ func handleAuthSuccess(w http.ResponseWriter, r *http.Request, email, name, acce
 			err := cache.Set(context.Background(), "pending_signup:"+signupToken, string(payload), 15*time.Minute)
 			if err != nil {
 				log.Printf("Redis pending store error: %v", err)
+				logging.Global.LogError("handleAuthSuccess", "Redis pending store error", err)
 			}
 		}
 		http.Redirect(w, r, "/landing_page/confirm-signup.html?token="+signupToken, http.StatusFound)
@@ -266,6 +269,7 @@ func createSession(w http.ResponseWriter, r *http.Request, userID int, email, na
 		err := cache.Set(ctx, sessionID, string(payload), 72*time.Hour)
 		if err != nil {
 			log.Printf("Redis session store error: %v", err)
+			logging.Global.LogError("createSession", "Redis session store error", err)
 		}
 		sessionCount.Inc()
 
@@ -273,6 +277,7 @@ func createSession(w http.ResponseWriter, r *http.Request, userID int, email, na
 		if userID != 0 {
 			if err := db.UpdateLastLogin(userID); err != nil {
 				log.Printf("DB last-login update error: %v", err)
+				logging.Global.LogError("createSession", "DB last-login update error", err)
 			}
 		}
 	}

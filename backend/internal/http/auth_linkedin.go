@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"os"
 	"strings"
+
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // LinkedInLoginHandler redirects to LinkedIn's OAuth 2.0 consent screen.
@@ -38,6 +40,7 @@ func LinkedInCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	accessToken, err := exchangeLinkedInCode(code)
 	if err != nil {
 		log.Printf("LinkedIn token exchange failed: %v", err)
+		logging.Global.LogError("LinkedInCallbackHandler", "Token exchange failed", err)
 		http.Error(w, "Token exchange failed", http.StatusInternalServerError)
 		return
 	}
@@ -45,6 +48,7 @@ func LinkedInCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	user, err := fetchLinkedInUser(accessToken)
 	if err != nil {
 		log.Printf("LinkedIn user fetch failed: %v", err)
+		logging.Global.LogError("LinkedInCallbackHandler", "User fetch failed", err)
 		http.Error(w, "Failed to fetch user info", http.StatusInternalServerError)
 		return
 	}

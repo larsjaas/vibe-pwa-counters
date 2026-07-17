@@ -10,6 +10,7 @@ import (
 
     "github.com/larsa/pwa-counter/backend/internal/email"
     db "github.com/larsa/pwa-counter/backend/internal/db"
+    "github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // GetAccountInfo returns JSON information of the authenticated user.
@@ -18,6 +19,7 @@ func GetAccountInfo(w http.ResponseWriter, r *http.Request, uid int) {
     user, err := db.GetUserByID(uid)
     if err != nil {
         log.Printf("GetAccountInfo: GetUserByID failed: %v", err)
+        logging.Global.LogError("GetAccountInfo", "GetUserByID failed", err)
         http.Error(w, "internal server error", http.StatusInternalServerError)
         return
     }
@@ -26,6 +28,7 @@ func GetAccountInfo(w http.ResponseWriter, r *http.Request, uid int) {
     data := map[string]string{"name": user.Name, "email": user.Email}
     if err := json.NewEncoder(w).Encode(data); err != nil {
         log.Printf("GetAccountInfo: json encode failed: %v", err)
+        logging.Global.LogError("GetAccountInfo", "json encode failed", err)
     }
 }
 
@@ -34,6 +37,7 @@ func DeleteAccount(w http.ResponseWriter, r *http.Request, uid int) {
     user, err := db.GetUserByID(uid)
     if err != nil {
         log.Printf("DeleteAccount: GetUserByID failed: %v", err)
+        logging.Global.LogError("DeleteAccount", "GetUserByID failed", err)
         http.Error(w, "internal server error", http.StatusInternalServerError)
         return
     }
@@ -42,11 +46,13 @@ func DeleteAccount(w http.ResponseWriter, r *http.Request, uid int) {
     // Soft-delete all API keys for the user
     if err := db.SoftDeleteAllAPIKeysForUser(uid); err != nil {
         log.Printf("DeleteAccount: SoftDeleteAllAPIKeysForUser failed: %v", err)
+        logging.Global.LogError("DeleteAccount", "SoftDeleteAllAPIKeysForUser failed", err)
     }
 
     // Anonymize the user in the database
     if err := db.AnonymizeUser(email); err != nil {
         log.Printf("DeleteAccount: AnonymizeUser failed: %v", err)
+        logging.Global.LogError("DeleteAccount", "AnonymizeUser failed", err)
         http.Error(w, "internal server error", http.StatusInternalServerError)
         return
     }
@@ -134,6 +140,7 @@ func ConfirmSignupHandler(w http.ResponseWriter, r *http.Request) {
 	// Persist user in DB
 	if _, err := db.AddUser(email, name); err != nil {
 		log.Printf("ConfirmSignupHandler: AddUser failed: %v", err)
+		logging.Global.LogError("ConfirmSignupHandler", "AddUser failed", err)
 		http.Error(w, "Internal error creating account", http.StatusInternalServerError)
 		return
 	}
@@ -142,6 +149,7 @@ func ConfirmSignupHandler(w http.ResponseWriter, r *http.Request) {
 	uid, err := db.GetUserIDByEmail(email)
 	if err != nil {
 		log.Printf("ConfirmSignupHandler: GetUserIDByEmail failed: %v", err)
+		logging.Global.LogError("ConfirmSignupHandler", "GetUserIDByEmail failed", err)
 		http.Error(w, "Internal error creating account", http.StatusInternalServerError)
 		return
 	}
@@ -198,6 +206,7 @@ func RequestNotificationEmailHandler(w http.ResponseWriter, r *http.Request) {
 	err = cache.Set(r.Context(), "pending_notification_email:"+token, string(payload), 24*time.Hour)
 	if err != nil {
 		log.Printf("RequestNotificationEmailHandler: Redis set failed: %v", err)
+		logging.Global.LogError("RequestNotificationEmailHandler", "Redis set failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -212,6 +221,7 @@ func RequestNotificationEmailHandler(w http.ResponseWriter, r *http.Request) {
 	
 	if err := email.SendEmail(body.Email, subject, bodyText); err != nil {
 		log.Printf("RequestNotificationEmailHandler: SendEmail failed: %v", err)
+		logging.Global.LogError("RequestNotificationEmailHandler", "SendEmail failed", err)
 		// We don't necessarily return error because the token is already stored,
 		// but it's better to tell the user.
 		http.Error(w, "failed to send verification email", http.StatusInternalServerError)
@@ -263,6 +273,7 @@ func VerifyNotificationEmailHandler(w http.ResponseWriter, r *http.Request) {
 	// Update user setting in DB
 	if err := db.SetUserSetting(int(uid), "notification_email", emailAddr); err != nil {
 		log.Printf("VerifyNotificationEmailHandler: SetUserSetting failed: %v", err)
+		logging.Global.LogError("VerifyNotificationEmailHandler", "SetUserSetting failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
