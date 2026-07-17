@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	db "github.com/larsa/pwa-counter/backend/internal/db"
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 func GetTags(w http.ResponseWriter, r *http.Request, userID int) {
@@ -184,6 +185,7 @@ func GetTagSettings(w http.ResponseWriter, r *http.Request, userID int) {
 		val, err := db.GetTagSetting(tagID, userID, key)
 		if err != nil {
 			log.Printf("handleGetTagSettings: GetTagSetting failed: %v", err)
+			logging.Global.LogError("GetTagSettings", "GetTagSetting failed", err)
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
@@ -195,6 +197,7 @@ func GetTagSettings(w http.ResponseWriter, r *http.Request, userID int) {
 	settings, err := db.GetTagSettings(tagID, userID)
 	if err != nil {
 		log.Printf("handleGetTagSettings: GetTagSettings failed: %v", err)
+		logging.Global.LogError("GetTagSettings", "GetTagSettings failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -224,6 +227,7 @@ func SetTagSetting(w http.ResponseWriter, r *http.Request, userID int) {
 
 	if err := db.SetTagSetting(tagID, userID, req.Setting, req.Value); err != nil {
 		log.Printf("handleSetTagSetting: SetTagSetting failed: %v", err)
+		logging.Global.LogError("SetTagSetting", "SetTagSetting failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -247,6 +251,7 @@ func DeleteTagSetting(w http.ResponseWriter, r *http.Request, userID int) {
 
 	if err := db.DeleteTagSetting(tagID, userID, key); err != nil {
 		log.Printf("handleDeleteTagSetting: DeleteTagSetting failed: %v", err)
+		logging.Global.LogError("DeleteTagSetting", "DeleteTagSetting failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}

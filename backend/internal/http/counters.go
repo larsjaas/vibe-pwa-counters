@@ -8,6 +8,7 @@ import (
 	"time"
 
 	db "github.com/larsa/pwa-counter/backend/internal/db"
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // CreateCounter handles POST /api/counters
@@ -23,6 +24,7 @@ func CreateCounter(w http.ResponseWriter, r *http.Request, userID int) {
 	counter, err := db.InsertCounter(userID, req.Name, req.Step, req.Initial, req.Type, req.Frequency, req.AlertWindow)
 	if err != nil {
 		log.Printf("Insert counter failed: %v", err)
+		logging.Global.LogError("CreateCounter", "Insert counter failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -30,6 +32,7 @@ func CreateCounter(w http.ResponseWriter, r *http.Request, userID int) {
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(counter); err != nil {
 		log.Printf("JSON encode failed: %v", err)
+		logging.Global.LogError("CreateCounter", "JSON encode failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 	}
 }
@@ -83,6 +86,7 @@ func ListCounters(w http.ResponseWriter, r *http.Request, userID int) {
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(resp); err != nil {
 		log.Printf("JSON encode failed: %v", err)
+		logging.Global.LogError("ListCounters", "JSON encode failed", err)
 	}
 }
 
@@ -111,6 +115,7 @@ func UpdateCounter(w http.ResponseWriter, r *http.Request, userID int) {
 	updated, err := db.UpdateCounter(req.ID, req.Name, req.Step, req.InitialValue, req.Type, req.Frequency, req.AlertWindow, req.Overdue)
 	if err != nil {
 		log.Printf("Update counter failed: %v", err)
+		logging.Global.LogError("UpdateCounter", "Update counter failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -149,6 +154,7 @@ func ArchiveCounter(w http.ResponseWriter, r *http.Request, userID int) {
 	updated, err := db.SetCounterArchiveTime(userID, counterID, t)
 	if err != nil {
 		log.Printf("Set archive time failed: %v", err)
+		logging.Global.LogError("ArchiveCounter", "Set archive time failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}

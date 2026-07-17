@@ -8,6 +8,7 @@ import (
 	"time"
 
 	db "github.com/larsa/pwa-counter/backend/internal/db"
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // ListAPIKeys returns all active API keys for the authenticated user.
@@ -15,12 +16,14 @@ func ListAPIKeys(w http.ResponseWriter, r *http.Request, uid int) {
 	keys, err := db.GetAPIKeysForUser(uid)
 	if err != nil {
 		log.Printf("ListAPIKeys: GetAPIKeysForUser failed: %v", err)
+		logging.Global.LogError("ListAPIKeys", "GetAPIKeysForUser failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(keys); err != nil {
 		log.Printf("ListAPIKeys: JSON encode failed: %v", err)
+		logging.Global.LogError("ListAPIKeys", "JSON encode failed", err)
 	}
 }
 
@@ -31,6 +34,7 @@ func CreateAPIKey(w http.ResponseWriter, r *http.Request, uid int) {
 
 	if err := db.CreateAPIKey(uid, key); err != nil {
 		log.Printf("CreateAPIKey: CreateAPIKey failed: %v", err)
+		logging.Global.LogError("CreateAPIKey", "CreateAPIKey failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -38,6 +42,7 @@ func CreateAPIKey(w http.ResponseWriter, r *http.Request, uid int) {
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(map[string]string{"apikey": key}); err != nil {
 		log.Printf("CreateAPIKey: JSON encode failed: %v", err)
+		logging.Global.LogError("CreateAPIKey", "JSON encode failed", err)
 	}
 }
 
@@ -52,6 +57,7 @@ func DeleteAPIKey(w http.ResponseWriter, r *http.Request, uid int) {
 	updated, err := db.SoftDeleteAPIKey(uid, keyID)
 	if err != nil {
 		log.Printf("DeleteAPIKey: SoftDeleteAPIKey failed: %v", err)
+		logging.Global.LogError("DeleteAPIKey", "SoftDeleteAPIKey failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}

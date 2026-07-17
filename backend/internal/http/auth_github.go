@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"os"
 	"strings"
+
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // GitHubLoginHandler redirects to GitHub's OAuth authorization screen.
@@ -35,6 +37,7 @@ func GitHubCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	accessToken, err := exchangeGitHubCode(code)
 	if err != nil {
 		log.Printf("GitHub token exchange failed: %v", err)
+		logging.Global.LogError("GitHubCallbackHandler", "Token exchange failed", err)
 		http.Error(w, "Token exchange failed", http.StatusInternalServerError)
 		return
 	}
@@ -42,6 +45,7 @@ func GitHubCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	user, err := fetchGitHubUser(accessToken)
 	if err != nil {
 		log.Printf("GitHub user fetch failed: %v", err)
+		logging.Global.LogError("GitHubCallbackHandler", "User fetch failed", err)
 		http.Error(w, "Failed to fetch user info", http.StatusInternalServerError)
 		return
 	}
@@ -49,6 +53,7 @@ func GitHubCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	email, err := fetchGitHubEmail(accessToken)
 	if err != nil {
 		log.Printf("GitHub email fetch failed: %v", err)
+		logging.Global.LogError("GitHubCallbackHandler", "Email fetch failed", err)
 		// We can try to use the email from user profile if available
 		email = user.Email
 	}

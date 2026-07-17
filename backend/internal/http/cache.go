@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 	redis "github.com/redis/go-redis/v9"
 )
 
@@ -33,6 +34,7 @@ func NewCache(rdb *redis.Client) *Cache {
 		defer cancel()
 		if err := rdb.Ping(ctx).Err(); err != nil {
 			log.Printf("Warning: Redis is configured but not responding to PING: %v", err)
+			logging.Global.LogError("NewCache", "Redis not responding to PING", err)
 		} else {
 			log.Printf("Cache initialized with responding Redis backend")
 		}
@@ -96,6 +98,7 @@ func (c *Cache) Set(ctx context.Context, key string, value string, ttl time.Dura
 		err := c.rdb.Set(bgCtx, key, value, ttl).Err()
 		if err != nil {
 			log.Printf("Async Redis Set failed for key %s: %v", key, err)
+			logging.Global.LogError("Cache.Set", fmt.Sprintf("Async Redis Set failed for key %s", key), err)
 		}
 	}()
 
@@ -117,6 +120,7 @@ func (c *Cache) Del(ctx context.Context, key string) error {
 		err := c.rdb.Del(bgCtx, key).Err()
 		if err != nil {
 			log.Printf("Async Redis Del failed for key %s: %v", key, err)
+			logging.Global.LogError("Cache.Del", fmt.Sprintf("Async Redis Del failed for key %s", key), err)
 		}
 	}()
 

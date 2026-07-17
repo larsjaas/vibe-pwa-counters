@@ -7,6 +7,8 @@ import (
 	"log"
 	"net/http"
 	"sync"
+
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 var (
@@ -43,6 +45,7 @@ func EventsHandler(w http.ResponseWriter, r *http.Request) {
 	userID, err := getSessionUserID(r)
 	if err != nil {
 		log.Printf("SSE auth failed: %v", err)
+		logging.Global.LogError("EventsHandler", "SSE auth failed", err)
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}

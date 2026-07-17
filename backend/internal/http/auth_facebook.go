@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"os"
 	"strings"
+
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // MetaLoginHandler redirects to Meta's OAuth 2.0 consent screen.
@@ -36,6 +38,7 @@ func MetaCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	accessToken, err := exchangeMetaCode(code)
 	if err != nil {
 		log.Printf("Meta token exchange failed: %v", err)
+		logging.Global.LogError("MetaCallbackHandler", "Token exchange failed", err)
 		http.Error(w, "Token exchange failed", http.StatusInternalServerError)
 		return
 	}
@@ -43,6 +46,7 @@ func MetaCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	user, err := fetchMetaUser(accessToken)
 	if err != nil {
 		log.Printf("Meta user fetch failed: %v", err)
+		logging.Global.LogError("MetaCallbackHandler", "User fetch failed", err)
 		http.Error(w, "Failed to fetch user info", http.StatusInternalServerError)
 		return
 	}

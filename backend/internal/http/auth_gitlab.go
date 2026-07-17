@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"os"
 	"strings"
+
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // GitLabLoginHandler redirects to GitLab's OAuth authorization screen.
@@ -36,6 +38,7 @@ func GitLabCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	accessToken, err := exchangeGitLabCode(code)
 	if err != nil {
 		log.Printf("GitLab token exchange failed: %v", err)
+		logging.Global.LogError("GitLabCallbackHandler", "Token exchange failed", err)
 		http.Error(w, "Token exchange failed", http.StatusInternalServerError)
 		return
 	}
@@ -43,6 +46,7 @@ func GitLabCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	user, err := fetchGitLabUser(accessToken)
 	if err != nil {
 		log.Printf("GitLab user fetch failed: %v", err)
+		logging.Global.LogError("GitLabCallbackHandler", "User fetch failed", err)
 		http.Error(w, "Failed to fetch user info", http.StatusInternalServerError)
 		return
 	}

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	db "github.com/larsa/pwa-counter/backend/internal/db"
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // ListCounts returns all count records for counters owned by the authenticated user.
@@ -39,6 +40,7 @@ func ListCounts(w http.ResponseWriter, r *http.Request, userID int) {
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(resp); err != nil {
 		log.Printf("JSON encode failed: %v", err)
+		logging.Global.LogError("ListCounts", "JSON encode failed", err)
 	}
 }
 
@@ -77,6 +79,7 @@ func CreateCount(w http.ResponseWriter, r *http.Request, userID int) {
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(c); err != nil {
 		log.Printf("JSON encode failed: %v", err)
+		logging.Global.LogError("CreateCount", "JSON encode failed", err)
 		return
 	}
 }

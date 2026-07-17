@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	db "github.com/larsa/pwa-counter/backend/internal/db"
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // ListInvites returns invitations sent to the authenticated user.
@@ -14,6 +15,7 @@ func ListInvites(w http.ResponseWriter, r *http.Request, uid int) {
 	user, err := db.GetUserByID(uid)
 	if err != nil {
 		log.Printf("ListInvites: GetUserByID failed: %v", err)
+		logging.Global.LogError("ListInvites", "GetUserByID failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -21,12 +23,14 @@ func ListInvites(w http.ResponseWriter, r *http.Request, uid int) {
 	invites, err := db.GetUserInvites(uid, user.Email)
 	if err != nil {
 		log.Printf("ListInvites: GetUserInvites failed: %v", err)
+		logging.Global.LogError("ListInvites", "GetUserInvites failed", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
 	if err := json.NewEncoder(w).Encode(invites); err != nil {
 		log.Printf("ListInvites: JSON encode failed: %v", err)
+		logging.Global.LogError("ListInvites", "JSON encode failed", err)
 	}
 }
 

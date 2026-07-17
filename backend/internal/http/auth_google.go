@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"os"
 	"strings"
+
+	"github.com/larsa/pwa-counter/backend/internal/logging"
 )
 
 // LoginHandler redirects to Google's OAuth 2.0 consent screen.
@@ -40,6 +42,7 @@ func AuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	accessToken, idToken, err := exchangeCode(code)
 	if err != nil {
 		log.Printf("Token exchange failed: %v", err)
+		logging.Global.LogError("AuthCallbackHandler", "Token exchange failed", err)
 		http.Error(w, "Token exchange failed", http.StatusInternalServerError)
 		return
 	}
@@ -47,6 +50,7 @@ func AuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	email, name, err := parseUserInfoFromIDToken(idToken)
 	if err != nil {
 		log.Printf("Failed to parse id_token: %v", err)
+		logging.Global.LogError("AuthCallbackHandler", "Failed to parse id_token", err)
 	}
 
 	handleAuthSuccess(w, r, email, name, accessToken)
