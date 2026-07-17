@@ -1,6 +1,6 @@
 # Description
 
-This is a vibe-coded project for launching an Progressive Web App reimagination of the [vibe-cmdline-counters](https://github.com/larsjaas/vibe-cmdline-counters) project. It has a REST backend in Go, and a typescript+react web app that is served by nginx.
+This is a "vibe-coded" project for launching an Progressive Web App reimagination of the [vibe-cmdline-counters](https://github.com/larsjaas/vibe-cmdline-counters) project. It has a REST backend in Go, and a typescript+react web app that is served by nginx.
 
 A demo instance can be tested/used at [https://counters.crudbytes.com](https://counters.crudbytes.com).
 
